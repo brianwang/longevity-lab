@@ -1,0 +1,74 @@
+{
+  "Caenorhabditis elegans": {
+    "n": 544,
+    "n_compounds": 544,
+    "positives": 415,
+    "features": 28,
+    "random_forest": {
+      "auc_mean": 0.6451492122335496,
+      "auc_std": 0.017256455979731807,
+      "ap_mean": 0.8591481966904311,
+      "folds": 5
+    },
+    "dummy": {
+      "auc_mean": 0.4927210379981465,
+      "auc_std": 0.026357228063446383,
+      "ap_mean": 0.7603823883925185,
+      "folds": 5
+    }
+  },
+  "Drosophila melanogaster": {
+    "n": 261,
+    "n_compounds": 261,
+    "positives": 172,
+    "features": 28,
+    "random_forest": {
+      "auc_mean": 0.602436974789916,
+      "auc_std": 0.0682005331762585,
+      "ap_mean": 0.7293064698412357,
+      "folds": 5
+    },
+    "dummy": {
+      "auc_mean": 0.49334267040149393,
+      "auc_std": 0.10390487549470427,
+      "ap_mean": 0.6601251719453718,
+      "folds": 5
+    }
+  },
+  "Mus musculus": {
+    "n": 81,
+    "n_compounds": 81,
+    "positives": 57,
+    "features": 28,
+    "random_forest": {
+      "auc_mean": 0.7056060606060607,
+      "auc_std": 0.12430116866948077,
+      "ap_mean": 0.8550798587429604,
+      "folds": 5
+    },
+    "dummy": {
+      "auc_mean": 0.5342424242424243,
+      "auc_std": 0.0953924762122587,
+      "ap_mean": 0.7216042780748663,
+      "folds": 5
+    }
+  },
+  "pooled": {
+    "n": 942,
+    "n_compounds": 764,
+    "positives": 686,
+    "features": 28,
+    "random_forest": {
+      "auc_mean": 0.6199436518761603,
+      "auc_std": 0.04054042897102485,
+      "ap_mean": 0.8007113402364234,
+      "folds": 5
+    },
+    "dummy": {
+      "auc_mean": 0.4890918777490734,
+      "auc_std": 0.04007398670194901,
+      "ap_mean": 0.7244306672483509,
+      "folds": 5
+    }
+  }
+}

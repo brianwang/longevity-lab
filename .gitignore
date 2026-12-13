@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Downloaded data and caches (regenerate with the scripts)
+data/raw/*
+data/cache/*
+data/processed/*
+!data/**/.gitkeep
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+
+run.log

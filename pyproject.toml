@@ -1,0 +1,25 @@
+[project]
+name = "longevity-lab"
+version = "0.1.0"
+description = "Reproducible computational experiments on ageing and lifespan"
+readme = "README.md"
+authors = [
+    { name = "andy", email = "wangxydlut@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.2",
+    "rdkit>=2026.9.3",
+    "requests>=2.34.2",
+    "scikit-learn>=1.10.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

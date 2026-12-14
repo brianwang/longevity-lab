@@ -12,9 +12,21 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)  # data/ and results/ paths are relative to the repo root
 
-from longevity_lab.chem import load_cache, resolve_smiles, save_cache
+from longevity_lab.chem import (
+    FEATURE_NAMES,
+    FP_NAMES,
+    load_cache,
+    resolve_smiles,
+    save_cache,
+)
 from longevity_lab.drugage import compound_level, download, load
-from longevity_lab.model import build_dataset, evaluate_dataset, feature_importance
+from longevity_lab.model import (
+    build_dataset,
+    evaluate_dataset,
+    feature_importance,
+    oof_predictions,
+)
+from longevity_lab.plots import plot_importance, plot_roc
 
 MIN_COMPOUNDS_PER_SPECIES = 30
 MIN_DATASET = 40
@@ -70,6 +82,19 @@ def main() -> None:
         rf = results["pooled"]["random_forest"]
         print(f"pooled: n={results['pooled']['n']} RF AUC={rf['auc_mean']:.3f}")
 
+    pooled_fp = build_dataset(
+        comp[comp["species"].isin(keep)], smiles_map, with_fingerprint=True
+    )
+    if len(pooled_fp) >= MIN_DATASET and pooled_fp["label"].nunique() == 2:
+        results["pooled + fingerprint"] = evaluate_dataset(
+            pooled_fp, FEATURE_NAMES + FP_NAMES
+        )
+        rf = results["pooled + fingerprint"]["random_forest"]
+        print(
+            f"pooled + fingerprint: n={results['pooled + fingerprint']['n']} "
+            f"RF AUC={rf['auc_mean']:.3f}"
+        )
+
     out = Path("results")
     out.mkdir(exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(results, indent=2))
@@ -78,6 +103,15 @@ def main() -> None:
         importance = feature_importance(pooled)
         importance.to_csv(out / "feature_importance.csv", header=["importance"])
         print("top descriptors:\n" + importance.head(10).to_string())
+        plot_importance(importance, out / "feature_importance.png")
+
+        curves = {"descriptors": oof_predictions(pooled)}
+        if not pooled_fp.empty and pooled_fp["label"].nunique() == 2:
+            curves["+ fingerprint"] = oof_predictions(
+                pooled_fp, FEATURE_NAMES + FP_NAMES
+            )
+        plot_roc(curves, out / "roc.png")
+        print("wrote results/roc.png and results/feature_importance.png")
 
     _write_summary(raw, comp, results, len(smiles_map), out / "summary.md")
 

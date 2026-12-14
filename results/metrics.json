@@ -70,5 +70,23 @@
       "ap_mean": 0.7244306672483509,
       "folds": 5
     }
+  },
+  "pooled + fingerprint": {
+    "n": 942,
+    "n_compounds": 764,
+    "positives": 686,
+    "features": 2076,
+    "random_forest": {
+      "auc_mean": 0.6444998844053931,
+      "auc_std": 0.04475689582872836,
+      "ap_mean": 0.8262525434181562,
+      "folds": 5
+    },
+    "dummy": {
+      "auc_mean": 0.4890918777490734,
+      "auc_std": 0.04007398670194901,
+      "ap_mean": 0.7244306672483509,
+      "folds": 5
+    }
   }
 }

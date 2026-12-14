@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from longevity_lab.chem import featurize
+from longevity_lab.chem import featurize, fingerprint
 from longevity_lab.drugage import compound_level, load
 from longevity_lab.model import evaluate_dataset
 from longevity_lab.mr import harmonize, ivw
@@ -17,6 +17,13 @@ def test_featurize_ethanol():
     assert row is not None
     assert abs(row["MolWt"] - 46.07) < 0.5
     assert row["HeavyAtomCount"] == 3
+
+
+def test_fingerprint_shape():
+    bits = fingerprint("CCO")
+    assert bits is not None
+    assert len(bits) == 2048
+    assert sum(bits.values()) > 0
 
 
 def test_drugage_clean(tmp_path):

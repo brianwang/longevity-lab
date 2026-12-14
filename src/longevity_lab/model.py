@@ -10,12 +10,14 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold
 
-from .chem import FEATURE_NAMES, featurize
+from .chem import FEATURE_NAMES, featurize, fingerprint
 
 META = ("key", "compound", "species", "label")
 
 
-def build_dataset(compounds: pd.DataFrame, smiles_map: dict) -> pd.DataFrame:
+def build_dataset(
+    compounds: pd.DataFrame, smiles_map: dict, with_fingerprint: bool = False
+) -> pd.DataFrame:
     """One featurised row per (compound, species) with a usable SMILES."""
     rows = []
     for _, r in compounds.iterrows():
@@ -25,6 +27,11 @@ def build_dataset(compounds: pd.DataFrame, smiles_map: dict) -> pd.DataFrame:
         feats = featurize(smiles)
         if feats is None:
             continue
+        if with_fingerprint:
+            bits = fingerprint(smiles)
+            if bits is None:
+                continue
+            feats.update(bits)
         rows.append(
             {
                 **feats,
@@ -68,18 +75,22 @@ def _cv_scores(X, y, groups, model, n_splits: int = 5) -> dict:
     }
 
 
-def evaluate_dataset(df: pd.DataFrame, feature_names=FEATURE_NAMES) -> dict:
-    """Compare a RandomForest against a class-prior dummy, grouped by compound."""
-    if df.empty or df["label"].nunique() < 2:
-        return {"n": int(len(df)), "error": "need both classes"}
-    X, y, groups, used = _xy(df, feature_names)
-    rf = RandomForestClassifier(
+def _random_forest() -> RandomForestClassifier:
+    return RandomForestClassifier(
         n_estimators=500,
         min_samples_leaf=2,
         class_weight="balanced_subsample",
         n_jobs=-1,
         random_state=42,
     )
+
+
+def evaluate_dataset(df: pd.DataFrame, feature_names=FEATURE_NAMES) -> dict:
+    """Compare a RandomForest against a class-prior dummy, grouped by compound."""
+    if df.empty or df["label"].nunique() < 2:
+        return {"n": int(len(df)), "error": "need both classes"}
+    X, y, groups, used = _xy(df, feature_names)
+    rf = _random_forest()
     dummy = DummyClassifier(strategy="stratified", random_state=42)
     return {
         "n": int(len(df)),
@@ -91,17 +102,24 @@ def evaluate_dataset(df: pd.DataFrame, feature_names=FEATURE_NAMES) -> dict:
     }
 
 
+def oof_predictions(df: pd.DataFrame, feature_names=FEATURE_NAMES):
+    """Out-of-fold probabilities from the same grouped CV used for scoring."""
+    X, y, groups, _ = _xy(df, feature_names)
+    X = np.asarray(X)
+    n_splits = max(2, min(5, int(pd.Series(y).value_counts().min())))
+    cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=42)
+    prob = np.full(len(y), np.nan)
+    for train, test in cv.split(X, y, groups):
+        fitted = _random_forest().fit(X[train], y[train])
+        prob[test] = fitted.predict_proba(X[test])[:, 1]
+    return y, prob
+
+
 def feature_importance(df: pd.DataFrame, feature_names=FEATURE_NAMES) -> pd.Series:
     if df.empty or df["label"].nunique() < 2:
         return pd.Series(dtype=float)
     X, y, _, used = _xy(df, feature_names)
-    model = RandomForestClassifier(
-        n_estimators=500,
-        min_samples_leaf=2,
-        class_weight="balanced_subsample",
-        n_jobs=-1,
-        random_state=42,
-    ).fit(X, y)
+    model = _random_forest().fit(X, y)
     return pd.Series(model.feature_importances_, index=used).sort_values(
         ascending=False
     )

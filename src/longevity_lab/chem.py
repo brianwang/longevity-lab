@@ -8,7 +8,7 @@ from pathlib import Path
 
 import requests
 from rdkit import Chem
-from rdkit.Chem import Descriptors, QED
+from rdkit.Chem import Descriptors, QED, rdFingerprintGenerator
 
 CACHE_PATH = Path("data/cache/cas_smiles.json")
 PUBCHEM = (
@@ -49,6 +49,10 @@ DESCRIPTORS = {
     "NumValenceElectrons": Descriptors.NumValenceElectrons,
 }
 FEATURE_NAMES = [*DESCRIPTORS, "QED"]
+
+FP_BITS = 2048
+FP_NAMES = [f"morgan_{i}" for i in range(FP_BITS)]
+_MORGAN = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=FP_BITS)
 
 
 def load_cache(path: Path = CACHE_PATH) -> dict:
@@ -134,3 +138,12 @@ def featurize(smiles: str) -> dict | None:
     except Exception:  # noqa: BLE001
         row["QED"] = float("nan")
     return row
+
+
+def fingerprint(smiles: str) -> dict | None:
+    """Morgan (radius 2) bits; 2048 is the standard size for small QSAR sets."""
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is None:
+        return None
+    fp = _MORGAN.GetFingerprintAsNumPy(mol)
+    return {name: float(bit) for name, bit in zip(FP_NAMES, fp)}

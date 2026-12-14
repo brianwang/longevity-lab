@@ -1,0 +1,37 @@
+{
+  "exposure": "BMI (Yengo 2018)",
+  "outcome": "Longevity >90th percentile (Deelen 2019)",
+  "gwas_info": {
+    "instruments": 723,
+    "matched_in_outcome": 723,
+    "mean_f": 65.49353318629427,
+    "min_f": 28.44444444444444,
+    "median_f": 47.36678200692042
+  },
+  "n_snps": 701,
+  "ivw": {
+    "method": "IVW",
+    "estimate": -0.3804323851421385,
+    "se": 0.05433978196030607,
+    "p": 2.5415624618466527e-12,
+    "Q": 792.8548556457924,
+    "Q_p": 0.008257548460524207,
+    "n_snps": 701
+  },
+  "egger": {
+    "method": "MR-Egger",
+    "estimate": -0.3397426585682599,
+    "se": 0.1622901043915374,
+    "p": 0.03631095965279334,
+    "intercept": -0.0009281484463039662,
+    "intercept_p": 0.7115414115144345,
+    "n_snps": 701
+  },
+  "weighted_median": {
+    "method": "Weighted median",
+    "estimate": -0.4474327628361858,
+    "se": 0.05570104531234229,
+    "p": 9.530909136003613e-16,
+    "n_snps": 701
+  }
+}

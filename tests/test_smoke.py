@@ -7,7 +7,7 @@ from longevity_lab.model import _impute, evaluate_dataset
 from longevity_lab.mr import harmonize, ivw, run_mr
 
 FIXTURE = """compound_name,cas_number,species,strain,dosage,avg_lifespan_change,max_lifespan_change,gender,significance,pubmed_id
-Ethanol,64-17-5,Worm,x,2%,10,,F,S,1
+Ethanol,64-17-5,Worm,x,2%,10,15,F,S,1
 Aspirin,50-78-2,Worm,x,1%,-5,,F,NS,2
 """
 
@@ -33,6 +33,8 @@ def test_drugage_clean(tmp_path):
     assert df["avg_change"].tolist() == [10.0, -5.0]
     aggregated = compound_level(df)
     assert set(aggregated["label"]) == {1, 0}
+    ethanol = aggregated[aggregated["compound"] == "Ethanol"].iloc[0]
+    assert ethanol["max_change"] == 15.0
 
 
 def test_ivw_recovers_effect():

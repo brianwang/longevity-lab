@@ -34,7 +34,7 @@ Run on 2026-12-14 (see `results/summary.md`):
 Read this honestly: the classifier is above chance but weak. The top
 descriptors (QED, partial charges, BalabanJ, Kappa shape indices, logP) are
 mostly drug-likeness and size — the model is not discovering a mechanism.
-AUC 0.62–0.71 is a baseline that better features have to beat, not evidence
+AUC 0.60–0.70 is a baseline that better features have to beat, not evidence
 that structure determines lifespan.
 
 Adding 2,048 Morgan fingerprint bits (radius 2) lifts the pooled AUC by

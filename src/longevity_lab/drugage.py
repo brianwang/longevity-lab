@@ -78,7 +78,7 @@ def compound_level(df: pd.DataFrame, min_studies: int = 1) -> pd.DataFrame:
         cas=("cas", "first"),
         n_studies=("avg_change", "size"),
         median_change=("avg_change", "median"),
-        max_change=("avg_change", "max"),
+        max_change=("max_change", "max"),
         any_significant=("significant", "any"),
     ).reset_index()
     out["label"] = (out["median_change"] > 0).astype(int)

@@ -99,7 +99,7 @@ def _weighted_median(values, weights) -> float:
     return float(values[np.searchsorted(cumulative, 0.5)])
 
 
-def weighted_median(b_exp, b_out, se_exp, se_out, n_boot: int = 200) -> dict:
+def weighted_median(b_exp, b_out, se_exp, se_out, n_boot: int = 5000) -> dict:
     b_exp, b_out = np.asarray(b_exp, float), np.asarray(b_out, float)
     se_out = np.asarray(se_out, float)
     ratio = b_out / b_exp

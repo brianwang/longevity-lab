@@ -83,7 +83,14 @@ def bmi_instruments(
 
     kept: list[pd.Series] = []
     by_chr: dict[str, list[int]] = {}
-    for row in df.sort_values("P").itertuples():
+    # Source P values are rounded to two significant digits, so ties are
+    # common. Break them by stronger z, then position, to make pruning
+    # deterministic regardless of pandas' sort implementation.
+    df["z2"] = (df["beta"] / df["se"]) ** 2
+    df = df.sort_values(
+        ["P", "z2", "chr", "pos"], ascending=[True, False, True, True]
+    )
+    for row in df.itertuples():
         positions = by_chr.setdefault(row.chr, [])
         i = bisect_left(positions, row.pos)
         near = False

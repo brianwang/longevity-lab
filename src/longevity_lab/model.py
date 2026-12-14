@@ -48,8 +48,16 @@ def _xy(df: pd.DataFrame, feature_names):
     names = [c for c in feature_names if c in df.columns]
     X = df[names].astype(float)
     X = X.loc[:, X.notna().any(axis=0)]
-    X = X.fillna(X.median())
     return X, df["label"].to_numpy(), df["key"].to_numpy(), list(X.columns)
+
+
+def _impute(train, test):
+    """Median from the training rows only, so test values cannot leak in."""
+    med = np.nan_to_num(np.nanmedian(train, axis=0), nan=0.0)
+    return (
+        np.where(np.isnan(train), med, train),
+        np.where(np.isnan(test), med, test),
+    )
 
 
 def _cv_scores(X, y, groups, model, n_splits: int = 5) -> dict:
@@ -60,8 +68,9 @@ def _cv_scores(X, y, groups, model, n_splits: int = 5) -> dict:
     for train, test in cv.split(X, y, groups):
         if len(np.unique(y[test])) < 2:
             continue
-        fitted = clone(model).fit(X[train], y[train])
-        prob = fitted.predict_proba(X[test])[:, 1]
+        X_train, X_test = _impute(X[train], X[test])
+        fitted = clone(model).fit(X_train, y[train])
+        prob = fitted.predict_proba(X_test)[:, 1]
         aucs.append(roc_auc_score(y[test], prob))
         aps.append(average_precision_score(y[test], prob))
     if not aucs:
@@ -110,8 +119,9 @@ def oof_predictions(df: pd.DataFrame, feature_names=FEATURE_NAMES):
     cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=42)
     prob = np.full(len(y), np.nan)
     for train, test in cv.split(X, y, groups):
-        fitted = _random_forest().fit(X[train], y[train])
-        prob[test] = fitted.predict_proba(X[test])[:, 1]
+        X_train, X_test = _impute(X[train], X[test])
+        fitted = _random_forest().fit(X_train, y[train])
+        prob[test] = fitted.predict_proba(X_test)[:, 1]
     return y, prob
 
 
@@ -119,6 +129,7 @@ def feature_importance(df: pd.DataFrame, feature_names=FEATURE_NAMES) -> pd.Seri
     if df.empty or df["label"].nunique() < 2:
         return pd.Series(dtype=float)
     X, y, _, used = _xy(df, feature_names)
+    X = X.fillna(X.median())  # descriptive fit on all rows, not scored
     model = _random_forest().fit(X, y)
     return pd.Series(model.feature_importances_, index=used).sort_values(
         ascending=False

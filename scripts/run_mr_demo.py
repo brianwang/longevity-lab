@@ -40,7 +40,7 @@ def main() -> None:
     cases = [
         ("null (true effect 0)", {"true_effect": 0.0}),
         ("causal (true effect 0.30)", {"true_effect": 0.30}),
-        ("causal + balanced pleiotropy", {"true_effect": 0.30, "pleiotropy": 0.05}),
+        ("causal + directional pleiotropy", {"true_effect": 0.30, "pleiotropy": 0.05}),
     ]
     for label, kwargs in cases:
         exposure, outcome = simulate(**kwargs)

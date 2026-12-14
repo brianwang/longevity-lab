@@ -1,6 +1,8 @@
 import gzip
 
-from longevity_lab.gwas import build_mr_inputs
+import pandas as pd
+
+from longevity_lab.gwas import bmi_instruments, build_mr_inputs
 from longevity_lab.mr import run_mr
 
 BMI = """CHR\tPOS\tSNP\tTested_Allele\tOther_Allele\tFreq_Tested_Allele_in_HRS\tBETA\tSE\tP\tN
@@ -37,3 +39,16 @@ def test_build_mr_inputs_prunes_and_matches(tmp_path):
     assert info["matched_in_outcome"] == 3
     assert info["mean_f"] > 1
     assert run_mr(exposure, outcome)["n_snps"] == 3
+
+
+def test_tied_p_values_break_by_strength_not_row_order(tmp_path):
+    """Source P values are rounded; the stronger SNP must win in either order."""
+    header = "CHR\tPOS\tSNP\tTested_Allele\tOther_Allele\tFreq_Tested_Allele_in_HRS\tBETA\tSE\tP\tN\n"
+    weak = "5\t500000\trsWeak\tA\tG\t0.3\t0.02\t0.01\t1e-9\t500000\n"
+    strong = "5\t100\trsStrong\tA\tG\t0.3\t0.05\t0.01\t1e-9\t500000\n"
+    path = tmp_path / "bmi.txt.gz"
+    _gz(path, header + weak + strong)
+    assert list(bmi_instruments(path)["snp"]) == ["rsStrong"]
+
+    _gz(path, header + strong + weak)
+    assert list(bmi_instruments(path)["snp"]) == ["rsStrong"]

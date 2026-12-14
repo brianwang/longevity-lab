@@ -66,6 +66,8 @@ def main() -> None:
         "## Limitations",
         "",
         "- Distance pruning is not LD clumping; correlated instruments may remain.",
+        "- Source P values are rounded to two significant digits; pruning ties are",
+        "  broken by the stronger z-statistic, then by position.",
         "- Exposure and outcome both draw on UK Biobank participants, so sample",
         "  overlap can bias the estimate (typically toward the observational one).",
         "- The outcome is a case-control survival phenotype, not lifespan itself.",
